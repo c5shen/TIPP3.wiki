@@ -1,4 +1,4 @@
-#### Table of Content
+### Table of Content
 * [Home][home]
 * [Update TIPP reference package][update-refpkg]
 * [Create your own reference package][diy-refpkg]
