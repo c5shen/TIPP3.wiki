@@ -1,5 +1,5 @@
 ## Overview
-You can create your own TIPP reference package with a customized set of genes, their alignments, and their taxonomic trees with maximum-likelihood (ML) branch lengths. For sequences from each gene, you will also need a mapping between each sequence to their NCBI taxid/taxonomic name. For example, `E. coli` will be associated with taxid `562`.
+You can create your own reference package with a customized set of genes, their alignments, and their taxonomic trees with maximum-likelihood (ML) branch lengths. For sequences from each gene, you will also need a mapping between each sequence to their NCBI taxid/taxonomic name. For example, `E. coli` will be associated with taxid `562`.
 
 See below for an overall structure of files needed to generate a TIPP reference package. See [Notes](#notes-for-requirement) for more information regarding the files needed and how to generate them.
 
