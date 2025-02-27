@@ -5,13 +5,13 @@ See [Needed Files](#needed-files) for the initially needed files and how to obta
 
 See [Detailed Steps](#detailed-steps) for the following steps to generate all files required for the TIPP reference package.
 
-**IMPORTANT:** All scripts mentioned below can be found in the folder `refpkg_scripts/` on the [GitHub page](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts).
+> **Important:** All scripts mentioned below can be found in the folder `refpkg_scripts/` on the [GitHub page](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts).
 
-**IMPORTANT 2:** If you are in an HPC environment (e.g., Slurm), it is recommended to submit jobs in parallel for each gene to speed up the process. After the files of all genes are prepared properly, you can run the final script to create the reference package.
+> **Recommendation:** If you are in an HPC environment (e.g., Slurm), it is recommended to submit jobs in parallel for each gene to speed up the process. After the files of all genes are prepared properly, you can run the final script to create the reference package.
 
 
 ## Example Workflow 
-See [this Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts/example_workflow) for an example workflow to create a TIPP reference package with some example genes and sequences, using only the needed files. The notebook also contains a detailed walkthrough of the steps described below.
+See [this Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts/example_workflow) for an example workflow to create a TIPP reference package with one example gene and its sequences, using only the needed files. The notebook also contains a detailed walkthrough of the steps described in [Detailed Steps](#detailed-steps).
 
 ## **Needed Files**
 You need the following files to start the process:
