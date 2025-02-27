@@ -13,4 +13,4 @@
 [diy-refpkg-overview]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#overview
 [diy-refpkg-files]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#needed-files
 [diy-refpkg-workflow]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#example-workflow
-[diy-refpkg-steps]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#steps
+[diy-refpkg-steps]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#detailed-steps
