@@ -5,12 +5,19 @@ See [Needed Files](#needed-files) for the initially needed files and how to obta
 
 See [Detailed Steps](#detailed-steps) for the following steps to generate all files required for the TIPP reference package.
 
-**IMPORTANT:** The scripts that are mentioned below can be found under the folder `refpkg_scripts/` on the [GitHub page](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts).
+**IMPORTANT:** All scripts mentioned below can be found in the folder `refpkg_scripts/` on the [GitHub page](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts).
+
+**IMPORTANT 2:** If you are in an HPC environment (e.g., Slurm), it is recommended to submit jobs in parallel for each gene to speed up the process. After the files of all genes are prepared properly, you can run the final script to create the reference package.
+
+
+## Example Workflow 
+See [this Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts/example_workflow) for an example workflow to create a TIPP reference package with some example genes and sequences, using only the needed files. The notebook also contains a detailed walkthrough of the steps described below.
 
 ## **Needed Files**
 You need the following files to start the process:
 ```
 [working directory]
+|  ncbi_taxonomy.db              # NCBI taxonomy database
 |
 |--geneA
 |  |  est.aln.nuc.fasta          # alignment file with gene sequences
@@ -25,16 +32,16 @@ You need the following files to start the process:
 ...
 ```
 
-### 0. Prepare for a local NCBI taxonomy database
-You need to create an NCBI taxonomy database using [taxtastic](https://github.com/fhcrc/taxtastic) (v0.10.0+), and you can download the latest NCBI taxdmp file as [taxdmp.zip](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip). Without unzipping it, run:
-```bash
+### 1. NCBI taxonomy database - `ncbi_taxonomy.db`
+You need to create an NCBI taxonomy database using [taxtastic](https://github.com/fhcrc/taxtastic) (v0.10.0+). You can download the latest NCBI `taxdmp` file [taxdmp.zip](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip). Without unzipping it, run:
+```
 taxit new_database -z taxdmp.zip
 ```
-This will create a file named `ncbi_taxonomy.db` at the same directory as the taxdmp file. As of Feb 26th, 2025, the `ncbi_taxonomy.db` file created has a size of ~1.1 GB.
+This will create a file named `ncbi_taxonomy.db` in the current directory. As of Feb 26th, 2025, the `ncbi_taxonomy.db` file created has a size of ~1.1 GB.
 > `ncbi_taxonomy.db` is used to extract the corresponding taxonomy tree for each gene.
 
-### 1. Alignment file - `est.aln.nuc.fasta`
-This is the alignment file containing all sequences for a gene. In default TIPP3, 38 marker genes in Bacteria/Archaea are used. Given a FASTA file of unaligned sequences of a gene, you can obtain the alignment by running any multiple sequence alignment method such as [MAFFT](https://mafft.cbrc.jp/alignment/software/), [PASTA](https://github.com/smirarab/pasta), [WITCH](https://github.com/c5shen/WITCH), etc.
+### 2. Alignment file - `est.aln.nuc.fasta`
+This is the alignment file containing all sequences for a gene (e.g., TIPP3 uses 38 marker genes from Bacteria/Archaea). Given a FASTA file of unaligned sequences of a gene, you can obtain the alignment by running any multiple sequence alignment method such as [MAFFT](https://mafft.cbrc.jp/alignment/software/), [PASTA](https://github.com/smirarab/pasta), [WITCH](https://github.com/c5shen/WITCH), etc.
 Your alignment file could look like this (example with nucleotide):
 ```
 >GCF_000010525.1_NC_009937.1_cds_WP_012171330.1_2910
@@ -48,7 +55,7 @@ ATGAAC---GTCTACGCGATCTTCGCCGATCACGTGAGAGAAGCCGTCGCCGCTCTTGCC ...
 
 > `est.aln.nuc.fasta` is used to estimate numeric parameters of the taxonomy tree for each gene.
 
-### 2. `species.txt` and `species.mapping`
+### 3. Taxids - `species.txt` and `species.mapping`
 For each sequence in your alignment, the assumption is that you have the corresponding taxid/taxonomic name. E.g., Accession number `GCF_000010525.1` corresponds to [A. caulinodans](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/438753) with **taxid 438753**. You can then create a file named `species.txt` that has the same ordering as your alignment file, with `tax_id` as the first row:
 ```
 tax_id
@@ -66,31 +73,79 @@ GCF_000007365.1_NC_004061.1_cds_WP_011053763.1_240,198804
 GCF_000007725.1_NC_004545.1_cds_WP_011091356.1_217,224915
 ...
 ```
-
-> `species.txt` and `species.mapping` are used to extract the taxonomy tree with the corresponding taxids.
-
-
-## Example Workflow
-An example workflow to create a TIPP reference package with customized genes and sequences can be found in this [Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts/example_workflow).
+> `species.txt` and `species.mapping` are used to extract the taxonomy tree with the corresponding taxids for each gene.
 
 ## Detailed Steps
-
-### 3. (for tipp3) RAxML-ng files - `est.raxml.bestModel`, `est.raxml.bestTree.rooted`
-Default TIPP3 uses [BSCAMPP](https://github.com/ewedell/BSCAMPP) to place input reads to marker gene taxonomy trees, which requires maximum likelihood numeric parameters. To estimate the numeric parameters of a marker gene taxonomy tree, you must have the original taxonomy tree (without branch length) on the species in that gene. 
-
-#### (2c) Get `taxonomy.table` with taxtastic
-```bash
-taxit taxtable ncbi_taxonomy.db -i species.txt -o taxonomy.table
+The following steps will use the files above to create the additional files for the customized TIPP reference package. The additional files have the following structure:
+```
+[working directory]
+|
+|--geneA
+|  |  (est.aln.nuc.fasta, ...)
+|  |  species.updated.txt        # updated species taxids based on the latest NCBI taxonomy
+|  |  species.updated.mapping    # updated species taxid mapping
+|  |  all_taxon.taxonomy         # cleaned taxonomy table of included species
+|  |  unrefined.taxonomy.renamed # initial taxonomy tree, input to RAxML-ng
+|  |  est.raxml.bestModel        # (for tipp3) RAxML-ng ML tree estimation, model file
+|  |  est.raxml.bestTree.rooted  # (for tipp3) RAxML-ng ML tree estimation, rooted taxonomy tree
+|  |  est.fasttree.log           # (for tipp3-accurate) FastTree-2 ML tree estimation, log file
+|  |  est.fasttree.tre           # (for tipp3-accurate) FastTree-2 ML tree estimation, rooted taxonomy tree
+|  ------------------
+|
+|--geneB
+|  |  (est.aln.nuc.fasta, ...)
+|  |  ...
+|
+...
 ```
 
-#### (2d) Get `unrefined.taxonomy` with script `build_taxonomic_tree.py`
-```bash
-build_taxonomic_tree.py taxonomy.table species.txt unrefined.taxonomy
+### 1. Updated species taxids - `species.updated.txt` and `species.updated.mapping`
+```
+taxit update_taxids species.txt ncbi_taxonomy.db species.updated.txt
+```
+```
+taxit update_taxids species.mapping ncbi_taxonomy.db species.updated.mapping
 ```
 
-#### (2e) Get `unrefined.taxonomy.renamed` with script `build_unrefined_tree.pl`
-```bash
-perl build_unrefined_tree.pl species.mapping unrefined.taxonomy unrefined.taxonomy.renamed
+### 2. Taxonomy table - `all_taxon.taxonomy`
+#### (2a) Get `taxonomy.table` with taxtastic
+```
+taxit taxtable ncbi_taxonomy.db -i species.updated.txt -o taxonomy.table
 ```
 
-#### (2f) 
+#### (2b) Get `all_taxon.taxonomy` with script `clean_taxonomy_table.py`
+```
+python clean_taxonomy_table.py taxonomy.table all_taxon.taxonomy
+```
+
+### 3. Initial taxonomy tree - `unrefined.taxonomy.renamed`
+#### (3a) Get `unrefined.taxonomy` with script `build_taxonomic_tree.py`
+```
+python build_taxonomic_tree.py taxonomy.table species.updated.txt unrefined.taxonomy
+```
+
+#### (3b) Get `unrefined.taxonomy.renamed` with script `build_unrefined_tree.pl`
+```
+perl build_unrefined_tree.pl species.updated.mapping unrefined.taxonomy unrefined.taxonomy.renamed
+```
+
+### 4. (for tipp3) RAxML-ng files - `est.raxml.bestModel` and `est.raxml.bestTree.rooted`
+`tipp3` (TIPP3-fast in the paper) uses [BSCAMPP](https://github.com/ewedell/BSCAMPP) to place input reads to marker gene taxonomy trees, which requires maximum likelihood numeric parameters. To estimate the numeric parameters of a marker gene taxonomy tree, you must have the original taxonomy tree (without branch length) on the species in that gene.
+
+#### (4a) Get `est.aln.nuc.masked95.fasta` by masking sites with $\geq 95$% gaps in the alignment, with script `mask_alignment.py`
+```
+python mask_alignment.py est.aln.nuc.fasta est.aln.nuc.masked95.fasta 0.95
+```
+
+#### (4b) Randomly solve polytomies in the taxonomy tree as the starting tree for RAxML-ng, with script `resolve_polytomies.py`
+```
+python resolve_polytomies.py unrefined.taxonomy.renamed raxml.starting.tre
+```
+
+#### (4c) Run RAxML-ng with the taxonomy tree as the constraint, with the masked alignment and starting tree (16 threads)
+```
+raxml-ng --msa est.aln.nuc.masked95.fasta --model GTR+G --tree raxml.starting.tre --tree-constraint unrefined.taxonomy.renamed --brlen scaled --force perf_threads --prefix est --threads 16
+```
+
+### 5. (for tipp3-accurate) FastTree-2 files - `est.fasttree.log` and `est.fasttree.tre`
+TODO
