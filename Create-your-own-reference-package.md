@@ -101,10 +101,10 @@ The following steps will use the files above to create the additional files for 
 
 ### 1. Updated species taxids - `species.updated.txt` and `species.updated.mapping`
 ```
-taxit update_taxids species.txt ncbi_taxonomy.db species.updated.txt
+taxit update_taxids species.txt ncbi_taxonomy.db -o species.updated.txt
 ```
 ```
-taxit update_taxids species.mapping ncbi_taxonomy.db species.updated.mapping
+taxit update_taxids species.mapping ncbi_taxonomy.db -o species.updated.mapping
 ```
 
 ### 2. Taxonomy table - `all_taxon.taxonomy`
