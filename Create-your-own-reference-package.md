@@ -137,7 +137,7 @@ perl build_unrefined_tree.pl species.updated.mapping unrefined.taxonomy unrefine
 python mask_alignment.py est.aln.nuc.fasta est.aln.nuc.masked95.fasta 0.95
 ```
 
-#### (4b) Randomly solve polytomies in the taxonomy tree as the starting tree for RAxML-ng, with script `resolve_polytomies.py`
+#### (4b) Randomly resolve polytomies and remove internal node labels in the taxonomy tree as the starting tree for RAxML-ng, with script `resolve_polytomies.py`
 ```
 python resolve_polytomies.py unrefined.taxonomy.renamed raxml.starting.tre
 ```
