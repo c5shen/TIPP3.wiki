@@ -1,20 +1,21 @@
 ## Overview
-You can create your own reference package with a customized set of genes, their alignments, and their taxonomic trees with maximum-likelihood (ML) branch lengths. See below for an overall structure of files needed to generate a TIPP reference package. See [Notes](#notes-for-requirement) for more information regarding the files needed and how to generate them.
+You can create your own reference package with a customized set of genes, their alignments, and their taxonomic trees with maximum likelihood (ML) branch lengths.
 
-#### **IMPORTANT:** the scripts that are mentioned below can be found under the folder `refpkg_scripts/` on the [GitHub page](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts).
+See [Needed Files](#needed-files) for the initially needed files and how to obtain them.
 
-#### **Folder structure**:
+See [Detailed Steps](#detailed-steps) for the following steps to generate all files required for the TIPP reference package.
+
+**IMPORTANT:** The scripts that are mentioned below can be found under the folder `refpkg_scripts/` on the [GitHub page](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts).
+
+## **Needed Files**
+You need the following files to start the process:
 ```
 [working directory]
 |
 |--geneA
-|  |  est.aln.nuc.fasta          # alignment file
-|  |  est.raxml.bestModel        # (for tipp3) RAxML-ng ML tree, model file
-|  |  est.raxml.bestTree.rooted  # (for tipp3) RAxML-ng ML tree (rooted)
-|  |  est.fasttree.log           # (for tipp3-accurate) FastTree-2 ML log file
-|  |  est.fasttree.tre           # (for tipp3-accurate) FastTree-2 ML tree
+|  |  est.aln.nuc.fasta          # alignment file with gene sequences
+|  |  species.txt                # taxids of gene sequences (same order)
 |  |  species.mapping            # mapping between sequences to taxids in .csv format
-|  |  all_taxon.taxonomy         # taxonomy table generated with taxtastic
 |  ------------------
 |
 |--geneB
@@ -22,11 +23,8 @@ You can create your own reference package with a customized set of genes, their 
 |  |  ...
 |
 ...
-
 ```
 
-
-## Notes for requirement
 ### 0. Prepare for a local NCBI taxonomy database
 You need to create an NCBI taxonomy database using [taxtastic](https://github.com/fhcrc/taxtastic) (v0.10.0+), and you can download the latest NCBI taxdmp file as [taxdmp.zip](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip). Without unzipping it, run:
 ```bash
@@ -37,22 +35,21 @@ This will create a file named `ncbi_taxonomy.db` at the same directory as the ta
 
 ### 1. Alignment file - `est.aln.nuc.fasta`
 This is the alignment file containing all sequences for a gene. In default TIPP3, 38 marker genes in Bacteria/Archaea are used. Given a FASTA file of unaligned sequences of a gene, you can obtain the alignment by running any multiple sequence alignment method such as [MAFFT](https://mafft.cbrc.jp/alignment/software/), [PASTA](https://github.com/smirarab/pasta), [WITCH](https://github.com/c5shen/WITCH), etc.
-> `est.aln.nuc.fasta` is used to estimate numeric parameters of the taxonomy tree for each gene.
-
-### 2. (for tipp3) RAxML-ng files - `est.raxml.bestModel`, `est.raxml.bestTree.rooted`
-Default TIPP3 uses [BSCAMPP](https://github.com/ewedell/BSCAMPP) to place input reads to marker gene taxonomy trees, which requires maximum likelihood numeric parameters. To estimate the numeric parameters of a marker gene taxonomy tree, you must have the original taxonomy tree (without branch length) on the species in that gene. 
-
-#### (2a) Prepare taxids for sequences as `species.txt`
-Assume that your aligned gene sequences look like this (an example using amino acid for demonstration; works the same with nucleotide):
+Your alignment file could look like this (example with nucleotide):
 ```
 >GCF_000010525.1_NC_009937.1_cds_WP_012171330.1_2910
-MNVYAIFADHVREAVAALAGELPEAGALDLSRIVVEPPRDAAHGDLATNAAMVLAKDLKMKPRDLAEKIAARLAQVPNVAKVDVAGPGFINLT ...
+ATGAAC---GTCTACGCGATCTTCGCCGATCACGTGAGAGAAGCCGTCGCCGCTCTTGCC ...
 >GCF_000007365.1_NC_004061.1_cds_WP_011053763.1_240
-MNIKYLIKKDIEQALIKINSNYTYEVFIISSKKIELGHYQVDNLMKISSRLKIKPYKLFQKILILIEKKKIYKKIIFSHPGFINIFIKNEWLS ...
+---------------ATGAATATAAAATATCTAATAAAAAAAGATATTGAACAAGCTTTA ...
 >GCF_000007725.1_NC_004545.1_cds_WP_011091356.1_217
+---------------ATGACTATTAAATCTATAATATCAAAACACATTAAAAAAGTATTA ...
 ...
 ```
-The assumption is that for each sequence, you already have its corresponding taxid/taxonomic name. E.g., Accession number `GCF_000010525.1` corresponds to [A. caulinodans](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/438753) with **taxid 438753**. You can then create a file named `species.txt` that has the same ordering as your alignment file, with `tax_id` as the first row:
+
+> `est.aln.nuc.fasta` is used to estimate numeric parameters of the taxonomy tree for each gene.
+
+### 2. `species.txt` and `species.mapping`
+For each sequence in your alignment, the assumption is that you have the corresponding taxid/taxonomic name. E.g., Accession number `GCF_000010525.1` corresponds to [A. caulinodans](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/438753) with **taxid 438753**. You can then create a file named `species.txt` that has the same ordering as your alignment file, with `tax_id` as the first row:
 ```
 tax_id
 438753
@@ -61,7 +58,6 @@ tax_id
 ...
 ```
 
-#### (2b) Prepare mapping between sequences and taxids as `species.mapping`
 Once you have both the alignment file and `species.txt` file, you can easily associate each sequence name with their corresponding taxid in the following format, as `species.mapping`:
 ```
 seqname,tax_id
@@ -70,6 +66,17 @@ GCF_000007365.1_NC_004061.1_cds_WP_011053763.1_240,198804
 GCF_000007725.1_NC_004545.1_cds_WP_011091356.1_217,224915
 ...
 ```
+
+> `species.txt` and `species.mapping` are used to extract the taxonomy tree with the corresponding taxids.
+
+
+## Example Workflow
+An example workflow to create a TIPP reference package with customized genes and sequences can be found in this [Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts/example_workflow).
+
+## Detailed Steps
+
+### 3. (for tipp3) RAxML-ng files - `est.raxml.bestModel`, `est.raxml.bestTree.rooted`
+Default TIPP3 uses [BSCAMPP](https://github.com/ewedell/BSCAMPP) to place input reads to marker gene taxonomy trees, which requires maximum likelihood numeric parameters. To estimate the numeric parameters of a marker gene taxonomy tree, you must have the original taxonomy tree (without branch length) on the species in that gene. 
 
 #### (2c) Get `taxonomy.table` with taxtastic
 ```bash
@@ -85,3 +92,5 @@ build_taxonomic_tree.py taxonomy.table species.txt unrefined.taxonomy
 ```bash
 perl build_unrefined_tree.pl species.mapping unrefined.taxonomy unrefined.taxonomy.renamed
 ```
+
+#### (2f) 
