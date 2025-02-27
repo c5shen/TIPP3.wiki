@@ -3,8 +3,8 @@
 * [Update TIPP reference package][update-refpkg]
 * [Create your own reference package][diy-refpkg]
   * [Overview][diy-refpkg-overview]
-  * [Needed Files][diy-refpkg-files]
   * [Example Workflow][diy-refpkg-workflow]
+  * [Needed Files][diy-refpkg-files]
   * [Detailed Steps][diy-refpkg-steps]
 
 [home]: https://github.com/c5shen/TIPP3/wiki
