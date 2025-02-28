@@ -1,19 +1,26 @@
-## Overview
+# Overview
 You can create your own reference package with a customized set of genes, their alignments, and their taxonomic trees with maximum likelihood (ML) branch lengths.
 
-See [Needed Files](#needed-files) for the initially needed files and how to obtain them.
-
-See [Detailed Steps](#detailed-steps) for the following steps to generate all files required for the TIPP reference package.
+* See [Needed Files](#needed-files) for the initially needed files and how to obtain them.
+* See [Detailed Steps](#detailed-steps) for the following steps to generate all files required for the TIPP reference package.
+* See [Final Step](#finally-create-the-reference-package) to create the reference package from all the generated files.
 
 > **Important:** All scripts mentioned below can be found in the folder `refpkg_scripts/` on the [GitHub page](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts).
 
 > **Recommendation:** If you are in an HPC environment (e.g., Slurm), it is recommended to submit jobs in parallel for each gene to speed up the process. After the files of all genes are prepared properly, you can run the final script to create the reference package.
 
+# Example Workflow
+#### Jupyter notebook with an example
+See [this Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts/example_workflow) for an example workflow to create a TIPP reference package with one example gene and its sequences, using only the needed files. The notebook also contains a detailed walkthrough of the steps described in [Detailed Steps](#detailed-steps). Finally, the notebook will also create the final reference package that can be used with the TIPP3 software.
 
-## Example Workflow 
-See [this Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scripts/example_workflow) for an example workflow to create a TIPP reference package with one example gene and its sequences, using only the needed files. The notebook also contains a detailed walkthrough of the steps described in [Detailed Steps](#detailed-steps).
+#### Python script for one gene
+For a workflow to generate files for just one gene (i.e., so that you can submit jobs in an HPC environment for all genes), please run the following script, where `[gene folder]` is named after the gene and contains all needed files for that gene, and `[path to ncbi_taxonomy.db]` is the path to the NCBI taxonomy database file (see below on how to generate it).
+```
+python workflow_one_gene.py [gene folder] [path to ncbi_taxonomy.db]
+```
+> Note: running for one gene will only generate all files for that gene. To create the final reference package, please run the script shown in [Final Step](#finally-create-the-reference-package).
 
-## **Needed Files**
+# **Needed Files**
 You need the following files to start the process:
 ```
 [working directory]
@@ -75,7 +82,7 @@ GCF_000007725.1_NC_004545.1_cds_WP_011091356.1_217,224915
 ```
 > `species.txt` and `species.mapping` are used to extract the taxonomy tree with the corresponding taxids for each gene.
 
-## Detailed Steps
+# Detailed Steps
 The following steps will use the files above to create the additional files for the customized TIPP reference package. The additional files have the following structure:
 ```
 [working directory]
@@ -148,4 +155,28 @@ raxml-ng --msa est.aln.nuc.masked95.fasta --model GTR+G --tree raxml.starting.tr
 ```
 
 ### 5. (for tipp3-accurate) FastTree-2 files - `est.fasttree.log` and `est.fasttree.tre`
-TODO
+`tipp3-accurate` (TIPP3 in the paper) uses [pplacer](https://github.com/matsen/pplacer) to place input reads to marker gene taxonomy trees, which is recommended to use with taxtastic reference packages. To create a taxtastic reference package, we re-estimate the branch lengths of the RAxML-ng tree with FastTree-2.
+
+We use the multi-threaded version of FastTree-2. The source code for FastTree-2 can be downloaded from [FastTree.c](https://morgannprice.github.io/fasttree/FastTree.c). To compile multi-threaded "FastTreeMP" with OpenMP, run
+```
+gcc -DOPENMP -fopenmp -O3 -finline-functions -funroll-loops -Wall -o FastTreeMP FastTree.c -lm
+```
+
+#### (5a) Enable multi-threading with `FastTreeMP` (16 threads)
+```
+export OMP_NUM_THREADS=16
+```
+
+#### (5b) Run FastTreeMP with the rooted RAxML-ng output tree as the starting tree.
+```
+FastTreeMP -nosupport -gtr -gamma [-nt] -mllen -nome -log est.fasttree.log -intree est.raxml.bestTree.rooted < est.aln.nuc.masked95.fasta > est.fasttree.tre
+```
+> Note: Add `-nt` to run FastTree-2 with nucleotide sequences.
+
+# Finally, create the reference package
+Now that all files are generated accordingly for each gene, you can do the final step to create the TIPP reference package. Run the following script to create the reference package at a new directory named `custom_tipp_refpkg/`.
+> Note: By default, we use a "version tag" `markers-v4` to track the refpkg versioning. All files will be put under the directory `custom_tipp_refpkg/markers-v4/`.
+```
+create_tipp_refpkg.py [workdir] custom_tipp_refpkg
+```
+> Note: `[workdir]` points to the directory of all genes and their files you generated so far. Each gene should have its own folder.
