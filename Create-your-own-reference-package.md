@@ -48,8 +48,8 @@ This will create a file named `ncbi_taxonomy.db` in the current directory. As of
 > `ncbi_taxonomy.db` is used to extract the corresponding taxonomy tree for each gene.
 
 ### 2. Alignment file - `est.aln.nuc.fasta`
-This is the alignment file containing all sequences for a gene (e.g., TIPP3 uses 38 marker genes from Bacteria/Archaea). Given a FASTA file of unaligned sequences of a gene, you can obtain the alignment by running any multiple sequence alignment method such as [MAFFT](https://mafft.cbrc.jp/alignment/software/), [PASTA](https://github.com/smirarab/pasta), [WITCH](https://github.com/c5shen/WITCH), etc.
-Your alignment file could look like this (example with nucleotide):
+This is the alignment file containing all sequences for a gene (e.g., TIPP3 uses 38 marker genes from Bacteria/Archaea). Given a FASTA file of unaligned sequences of a gene, you can obtain the alignment by running any multiple sequence alignment method such as [MAGUS](https://github.com/vlasmirnov/MAGUS) (**recommended**), [MAFFT](https://mafft.cbrc.jp/alignment/software/), etc.
+Your alignment file could look like this:
 ```
 >GCF_000010525.1_NC_009937.1_cds_WP_012171330.1_2910
 ATGAAC---GTCTACGCGATCTTCGCCGATCACGTGAGAGAAGCCGTCGCCGCTCTTGCC ...
@@ -149,7 +149,7 @@ python mask_alignment.py est.aln.nuc.fasta est.aln.nuc.masked95.fasta 0.95
 python resolve_polytomies.py unrefined.taxonomy.renamed raxml.starting.tre
 ```
 
-#### (4c) Run RAxML-ng with the taxonomy tree as the constraint, with the masked alignment and starting tree (16 threads)
+#### (4c) Run RAxML-ng with the taxonomy tree as the constraint, with the masked alignment and starting tree (e.g., 16 threads)
 ```
 raxml-ng --msa est.aln.nuc.masked95.fasta --model GTR+G --tree raxml.starting.tre --tree-constraint unrefined.taxonomy.renamed --brlen scaled --force perf_threads --prefix est --threads 16
 ```
@@ -162,7 +162,7 @@ We use the multi-threaded version of FastTree-2. The source code for FastTree-2 
 gcc -DOPENMP -fopenmp -O3 -finline-functions -funroll-loops -Wall -o FastTreeMP FastTree.c -lm
 ```
 
-#### (5a) Enable multi-threading with `FastTreeMP` (16 threads)
+#### (5a) Enable multi-threading with `FastTreeMP` (e.g., 16 threads)
 ```
 export OMP_NUM_THREADS=16
 ```
@@ -174,9 +174,12 @@ FastTreeMP -nosupport -gtr -gamma [-nt] -mllen -nome -log est.fasttree.log -intr
 > Note: Add `-nt` to run FastTree-2 with nucleotide sequences.
 
 # Finally, create the reference package
-Now that all files are generated accordingly for each gene, you can do the final step to create the TIPP reference package. Run the following script to create the reference package at a new directory named `custom_tipp_refpkg/`.
-> Note: By default, we use a "version tag" `markers-v4` to track the refpkg versioning. All files will be put under the directory `custom_tipp_refpkg/markers-v4/`.
+Now that all files are generated accordingly for each gene, you can do the final step to create the TIPP reference package. Run the following script to create the reference package at a new directory named `custom_tipp_refpkg/`. The script requires you to have `makeblastdb` installed. You can find the latest BLAST+ software at [the BLAST+ website](https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/).
+
+Additionally, the script uses multiprocessing to speed up the process (e.g., 16 threads).
+
+> Note: By default, we use a "version tag" `markers-v4` to track the refpkg versioning. All files will be under the `custom_tipp_refpkg/markers-v4/` directory.
 ```
-create_tipp_refpkg.py [workdir] custom_tipp_refpkg
+create_tipp_refpkg.py [workdir] custom_tipp_refpkg 16
 ```
 > Note: `[workdir]` points to the directory of all genes and their files you generated so far. Each gene should have its own folder.
