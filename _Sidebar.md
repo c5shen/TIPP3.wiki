@@ -6,6 +6,7 @@
   * [Example Workflow][diy-refpkg-workflow]
   * [Needed Files][diy-refpkg-files]
   * [Detailed Steps][diy-refpkg-steps]
+  * [Create `custom_tipp_refpkg`][diy-refpkg-creation]
 
 [home]: https://github.com/c5shen/TIPP3/wiki
 [update-refpkg]: https://github.com/c5shen/TIPP3/wiki/Update-TIPP-reference-package
@@ -14,3 +15,4 @@
 [diy-refpkg-files]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#needed-files
 [diy-refpkg-workflow]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#example-workflow
 [diy-refpkg-steps]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#detailed-steps
+[diy-refpkg-creation]: https://github.com/c5shen/TIPP3/wiki/Create-your-own-reference-package#finally-create-the-reference-package
