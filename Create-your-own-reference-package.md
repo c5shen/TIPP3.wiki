@@ -174,12 +174,12 @@ FastTreeMP -nosupport -gtr -gamma [-nt] -mllen -nome -log est.fasttree.log -intr
 > Note: Add `-nt` to run FastTree-2 with nucleotide sequences.
 
 # Finally, create the reference package
-Now that all files are generated accordingly for each gene, you can do the final step to create the TIPP reference package. Run the following script to create the reference package at a new directory named `custom_tipp_refpkg/`. The script requires you to have `makeblastdb` installed. You can find the latest BLAST+ software at [the BLAST+ website](https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/).
+Now that all files are generated accordingly for each gene, you can do the final step to create the TIPP reference package. Run the following script to create the reference package at a new directory named `custom_tipp_refpkg/`. The script requires you to have `makeblastdb` installed. The latest BLAST+ software is available at [the BLAST+ website](https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/).
 
 Additionally, the script uses multiprocessing to speed up the process (e.g., 16 threads).
 
 > Note: By default, we use a "version tag" `markers-v4` to track the refpkg versioning. All files will be under the `custom_tipp_refpkg/markers-v4/` directory.
 ```
-create_tipp_refpkg.py [workdir] custom_tipp_refpkg 16
+create_tipp_refpkg.py [workdir] ncbi_taxonomy.db custom_tipp_refpkg 16
 ```
 > Note: `[workdir]` points to the directory of all genes and their files you generated so far. Each gene should have its own folder.
