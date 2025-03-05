@@ -15,10 +15,10 @@ See [this Jupyter Notebook](https://github.com/c5shen/TIPP3/tree/main/refpkg_scr
 
 #### Python script for one gene
 For a workflow to generate files for just one gene (i.e., so that you can submit jobs in an HPC environment for all genes), please run the following script, where `[gene folder]` is named after the gene and contains all needed files for that gene, and `[path to ncbi_taxonomy.db]` is the path to the NCBI taxonomy database file (see below on how to generate it).
+> Note: running for one gene will only generate all files for that gene. To create the final reference package, please run the script shown in [Final Step](#finally-create-the-reference-package).
 ```
 python workflow_one_gene.py [gene folder] [path to ncbi_taxonomy.db]
 ```
-> Note: running for one gene will only generate all files for that gene. To create the final reference package, please run the script shown in [Final Step](#finally-create-the-reference-package).
 
 # **Needed Files**
 You need the following files to start the process:
@@ -127,7 +127,7 @@ python clean_taxonomy_table.py taxonomy.table all_taxon.taxonomy
 
 ### 3. Initial taxonomy tree - `unrefined.taxonomy.renamed`
 #### (3a) Get `unrefined.taxonomy` with script `build_taxonomic_tree.py`.
-> [!NOTE] Both species.updated.txt and species.updated.mapping may be updated if unifurication is detected in the taxonomy tree.
+> **Note:** Both species.updated.txt and species.updated.mapping may be updated if unifurication is detected in the taxonomy tree.
           E.g., if we have the following taxids: 57493 --> 1275 --> 136273. Then, both nodes 1275 and 136273 have sequences
           assigned to them. However, since node 1275 only has one child, it will be "contracted" when eliminating unifurication.
           Thus, sequences assigned to it may not appear in the `unrefined.taxonomy.renamed` file and leads to error when running
@@ -178,18 +178,17 @@ export OMP_NUM_THREADS=16
 ```
 
 #### (5b) Run FastTreeMP with the rooted RAxML-ng output tree as the starting tree.
+> Note: Add `-nt` to run FastTree-2 with nucleotide sequences.
 ```
 FastTreeMP -nosupport -gtr -gamma [-nt] -mllen -nome -log est.fasttree.log -intree est.raxml.bestTree.rooted < est.aln.nuc.fasta > est.fasttree.tre
 ```
-> Note: Add `-nt` to run FastTree-2 with nucleotide sequences.
 
 # Finally, create the reference package
 Now that all files are generated accordingly for each gene, you can do the final step to create the TIPP reference package. Run the following script to create the reference package at a new directory named `custom_tipp_refpkg/`. The script requires you to have `makeblastdb` installed. The latest BLAST+ software is available at [the BLAST+ website](https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/).
 
 Additionally, the script uses multiprocessing to speed up the process (e.g., 16 threads).
 
-> Note: By default, we use a "version tag" `markers-v4` to track the refpkg versioning. All files will be under the `custom_tipp_refpkg/markers-v4/` directory.
+> Note: By default, we use a "version tag" `markers-v4` to track the refpkg versioning. All files will be under the `custom_tipp_refpkg/markers-v4/` directory. `[workdir]` points to the directory of all genes and their files you generated so far. Each gene should have its own folder.
 ```
 create_tipp_refpkg.py [workdir] ncbi_taxonomy.db custom_tipp_refpkg 16
 ```
-> Note: `[workdir]` points to the directory of all genes and their files you generated so far. Each gene should have its own folder.
