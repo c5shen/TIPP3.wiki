@@ -164,6 +164,11 @@ python resolve_polytomies.py unrefined.taxonomy.renamed raxml.starting.tre
 raxml-ng --msa est.aln.nuc.masked95.fasta --model GTR+G --tree raxml.starting.tre --tree-constraint unrefined.taxonomy.renamed --brlen scaled --force perf_threads --prefix est --threads 16
 ```
 
+#### (4d) Add back the taxonomy information to the RAxML-ng ML tree, and reroot at taxid `131567` with `relabel_tree.py`
+```
+python relabel_tree.py unrefined.taxonomy.renamed est.raxml.bestTree est.raxml.bestTree.rooted 131567
+```
+
 ### 5. (for tipp3-accurate) FastTree-2 files - `est.fasttree.log` and `est.fasttree.tre`
 `tipp3-accurate` (TIPP3 in the paper) uses [pplacer](https://github.com/matsen/pplacer) to place input reads to marker gene taxonomy trees, which is recommended to use with taxtastic reference packages. To create a taxtastic reference package, we re-estimate the branch lengths of the RAxML-ng tree with FastTree-2.
 
