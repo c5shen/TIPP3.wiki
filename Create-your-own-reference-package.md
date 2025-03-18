@@ -130,8 +130,8 @@ python clean_taxonomy_table.py taxonomy.table all_taxon.taxonomy
 > **Note:** Both species.updated.txt and species.updated.mapping may be updated if unifurication is detected in the taxonomy tree.
           E.g., if we have the following taxids: 57493 --> 1275 --> 136273. Then, both nodes 1275 and 136273 have sequences
           assigned to them. However, since node 1275 only has one child, it will be "contracted" when eliminating unifurication.
-          Thus, sequences assigned to it may not appear in the `unrefined.taxonomy.renamed` file and leads to error when running
-          RAxML-ng.
+          Thus, sequences assigned to it may not appear in the `unrefined.taxonomy.renamed` file, and alignments need be adjusted
+          remove these "missing" sequences. Otherwise, running RAxML-ng will have errors with missing leaves.
           
 > This is a rare event, and the current solution is to modify nodes so that if we find a unifuricating node with taxid
           and sequences are assigned to it, we will contract all branches below this node and re-assign the sequences belonging
