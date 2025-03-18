@@ -127,16 +127,13 @@ python clean_taxonomy_table.py taxonomy.table all_taxon.taxonomy
 
 ### 3. Initial taxonomy tree - `unrefined.taxonomy.renamed`
 #### (3a) Get `unrefined.taxonomy` with script `build_taxonomic_tree.py`.
-> **Note:** Both species.updated.txt and species.updated.mapping may be updated if unifurication is detected in the taxonomy tree.
-          E.g., if we have the following taxids: 57493 --> 1275 --> 136273. Then, both nodes 1275 and 136273 have sequences
-          assigned to them. However, since node 1275 only has one child, it will be "contracted" when eliminating unifurication.
-          Thus, sequences assigned to it may not appear in the `unrefined.taxonomy.renamed` file, and alignments need be adjusted
-          remove these "missing" sequences. Otherwise, running RAxML-ng will have errors with missing leaves.
-          
-> This is a rare event, and the current solution is to modify nodes so that if we find a unifuricating node with taxid
-          and sequences are assigned to it, we will contract all branches below this node and re-assign the sequences belonging
-          to leaves of this subtree (rooted at the unifuricating node) to this node. Then, both `species.updated.txt` and
-          `species.updated.mapping` would be updated to reflect the reassignment of taxids (to the affected sequences).
+> **Note:** Both species.updated.txt and species.updated.mapping may be updated if an internal is found to have assigned
+sequences. This is an issue because the corresponding genomes will not appear as leaves in the renamed tree. Then, running
+RAxML-ng will lead to errors with missing leaves.
+
+> The current solution is to collapse all child nodes from such an internal node and reassign the taxid to all genome sequences
+below this node. Then, both `species.updated.txt` and `species.updated.mapping` would be updated to reflect the reassignment
+of taxids (to the affected sequences). The script file will also write to stdout to indicate these changes.
 ```
 python build_taxonomic_tree.py taxonomy.table species.updated.txt species.updated.mapping unrefined.taxonomy
 ```
